@@ -13,6 +13,7 @@ def _fields_to_dict(fields: typing.List[Field]) -> typing.Dict[str, typing.Any]:
 
 class SmartDocx:
     def __init__(self, template_definition: TemplateDefinition, template_file: typing.Union[typing.IO[bytes], str, PathLike]):
+        self.generated_fields = None
         self.template_definition = template_definition
         self.template_file = template_file
         self.docx = None
@@ -22,9 +23,12 @@ class SmartDocx:
         generator = TemplateFieldsGenerator(template_definition=self.template_definition, inputs=inputs)
         fields = generator.generate_template_fields()
 
-        context = _fields_to_dict(fields)
+        self.generated_fields = _fields_to_dict(fields)
         self.docx = DocxTemplate(self.template_file)
-        self.docx.render(context)
+        self.docx.render(self.generated_fields)
+
+    def generated_field(self) -> dict[str, typing.Any]:
+        return self.generated_fields
 
     def save(self, filename: typing.Union[typing.IO[bytes], str, PathLike]):
         if not self.docx and not self.docx.is_rendered:

@@ -29,9 +29,6 @@ class TemplateFieldsGenerator:
     def _render_field_instructions(instructions: str, ctx: typing.Dict[str, typing.Any]) -> str:
         return jinja2.Template(instructions).render(ctx)
 
-    def _generate_field_value(self, field_instructions: str, field_schema: dict) -> typing.Union[str, dict, list]:
-        return self.answer_generator.answer(field_instructions, field_schema)
-
     def generate_template_fields(self) -> typing.List[Field]:
         context = self.inputs.copy()
         template_fields = list(self.inputs.values())
@@ -49,10 +46,10 @@ class TemplateFieldsGenerator:
             if field_context:
                 field_instructions = self._render_field_instructions(field_def.instructions, field_context)
 
-            logger.debug(f"Generating value for field {field_def.id}, instructions: {field_instructions}, context: {field_context}")
+            logger.info(f"Generating value for field {field_def.id}, instructions: {field_instructions}, context: {field_context}")
             field_value = self.answer_generator.answer(field_instructions, field_def.value)
 
-            logger.debug(f"Generated value for field {field_def.id}, value: {field_value}")
+            logger.info(f"Generated value for field {field_def.id}, value: {field_value}")
             template_field = Field(id=field_def.id, value=field_value)
 
             context[field_def.id] = template_field

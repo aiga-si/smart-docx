@@ -56,7 +56,8 @@ class OutputValidator:
             return {"valid_reply": parsed_reply}
 
         except (json.JSONDecodeError, jsonschema.ValidationError, ValueError) as e:
-            logger.debug(
+            logger.info(
+
                 f"OutputValidator at Iteration {self.iteration_counter}: Invalid response from LLM - Let's try again.\n"
                 f"Output from LLM:\n {reply} \n"
                 f"Error from OutputValidator: {e}"

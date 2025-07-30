@@ -1,3 +1,4 @@
+import logging
 import os
 import typing
 
@@ -10,15 +11,21 @@ from haystack_integrations.components.generators.google_ai import GoogleAIGemini
 from .json_converter import JsonConverter
 from .jsonschema_output_validator import OutputValidator
 
+logger = logging.getLogger(__name__)
+
 
 def _get_llm_generator():
     openai_api_token = os.getenv("OPENAI_API_TOKEN")
-    gemini_api_token = os.getenv("GOOGLE_API_KEY")
+    open_ai_model = os.getenv("OPENAI_MODEL", "gpt-4o")
+    google_api_token = os.getenv("GOOGLE_API_TOKEN")
+    google_ai_model = os.getenv("GOOGLE_MODEL", "gemini-2.0-flash")
 
     if openai_api_token:
-        return AnswerGenerator(generator=OpenAIGenerator(api_key=Secret.from_token(openai_api_token), model="gpt-4o"))
-    elif gemini_api_token:
-        return AnswerGenerator(generator=GoogleAIGeminiGenerator(api_key=Secret.from_token(gemini_api_token), model="gemini-2.0-flash"))
+        logger.info(f"Using OpenAI answer generator with model {open_ai_model}")
+        return AnswerGenerator(generator=OpenAIGenerator(api_key=Secret.from_token(openai_api_token), model=open_ai_model))
+    elif google_api_token:
+        logger.info(f"Using Google answer generator with model {google_ai_model}")
+        return AnswerGenerator(generator=GoogleAIGeminiGenerator(api_key=Secret.from_token(google_api_token), model=google_ai_model))
     else:
         raise ValueError("No valid API key found in environment variables.")
 
@@ -35,6 +42,7 @@ class AnswerGenerator:
             return self.generator.run(prompt=prompt)
         if isinstance(self.generator, GoogleAIGeminiGenerator):
             return self.generator.run(parts=[prompt])
+
 
 def _init_pipeline():
     pipeline = Pipeline(max_runs_per_component=5)
