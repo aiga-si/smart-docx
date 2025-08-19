@@ -21,12 +21,28 @@ class SourceType(Enum):
     AUTO = "AUTO"
 
 
+class FieldStyleOptions(BaseModel):
+    style: typing.Optional[str] = None
+    color: typing.Optional[str] = None
+    highlight: typing.Optional[str] = None
+    size: typing.Optional[str] = None
+    subscript: typing.Optional[bool] = None
+    superscript: typing.Optional[bool] = None
+    bold: bool = False
+    italic: bool = False
+    underline: bool = False
+    strike: bool = False
+    font: typing.Optional[str] = None
+    url_id: typing.Optional[str] = None
+
+
 class FieldDefinition(BaseModel):
     id: str
     source: SourceType
     value: dict  # JSON schema
     instructions: str
     _dependencies: typing.Set[str] = []
+    style_options: typing.Optional[FieldStyleOptions] = None
 
     @field_validator('value')
     @classmethod

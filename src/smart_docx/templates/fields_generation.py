@@ -15,6 +15,7 @@ logger = logging.getLogger(__name__)
 class Field:
     id: str
     value: Any
+    style: dict[str, Any] = None
 
 
 class TemplateFieldsGenerator:
@@ -22,7 +23,8 @@ class TemplateFieldsGenerator:
                  template_definition: TemplateDefinition,
                  inputs: typing.Dict[str, Any]):
         self.template_definition = template_definition
-        self.inputs = {k: Field(k, v) for k, v in inputs.items()}
+        self.inputs = {k: v for k, v in inputs.items()}
+        self.field_definitions_map = {fd.id: fd for fd in self.template_definition.fields}
         self.answer_generator = JsonAnswerGenerator(system_prompt=template_definition.instructions)
 
     @staticmethod
@@ -31,7 +33,14 @@ class TemplateFieldsGenerator:
 
     def generate_template_fields(self) -> typing.List[Field]:
         context = self.inputs.copy()
-        template_fields = list(self.inputs.values())
+
+        template_fields = []
+        for field_id, val in context.items():
+            field_def = self.field_definitions_map[field_id]
+            if field_def.style_options:
+                template_fields.append(Field(id=field_id, value=val, style=field_def.style_options.model_dump()))
+            else:
+                template_fields.append(Field(id=field_id, value=val))
 
         # sort them, since some may have dependencies on others
         sorted_field_definitions = sort_field_definitions(self.template_definition.fields)
@@ -41,7 +50,7 @@ class TemplateFieldsGenerator:
                 continue
 
             field_instructions = field_def.instructions
-            field_context = {dep_id: context[dep_id].value for dep_id in field_def.dependencies}
+            field_context = {dep_id: context[dep_id] for dep_id in field_def.dependencies}
 
             if field_context:
                 field_instructions = self._render_field_instructions(field_def.instructions, field_context)
@@ -50,7 +59,8 @@ class TemplateFieldsGenerator:
             field_value = self.answer_generator.answer(field_instructions, field_def.value)
 
             logger.info(f"Generated value for field {field_def.id}, value: {field_value}")
-            template_field = Field(id=field_def.id, value=field_value)
+            style_dict = field_def.style_options.model_dump() if field_def.style_options else {}
+            template_field = Field(id=field_def.id, value=field_value, style=style_dict)
 
             context[field_def.id] = template_field
             template_fields.append(template_field)

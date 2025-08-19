@@ -1,6 +1,6 @@
 import unittest
 
-from docxtpl import DocxTemplate
+from docxtpl import DocxTemplate, RichText
 
 
 class TestDocx(unittest.TestCase):
@@ -8,7 +8,7 @@ class TestDocx(unittest.TestCase):
         output_path = "./resources/raw/output.docx"
         template_path = "./resources/raw/template.docx"
         context = {
-            "name": "Svet",
+            "name": RichText("Svet", color="red"),
             "items": [
                 {"name": "Item 1", "description": "Description for item 1", "price": 10},
                 {"name": "Item 2", "description": "Description for item 2", "price": 20},

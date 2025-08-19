@@ -1,14 +1,20 @@
 import typing
 from os import PathLike
 
-from docxtpl import DocxTemplate
+from docxtpl import DocxTemplate, RichText
 
 from .templates.definitions import TemplateDefinition
 from .templates.fields_generation import TemplateFieldsGenerator, Field
 
 
 def _fields_to_dict(fields: typing.List[Field]) -> typing.Dict[str, typing.Any]:
-    return {field.id: field.value for field in fields}
+    fields_dict = {}
+    for field in fields:
+        if field.style:
+            fields_dict[field.id] = RichText(field.value, **field.style)
+        else:
+            fields_dict[field.id] = field.value
+    return fields_dict
 
 
 class SmartDocx:
