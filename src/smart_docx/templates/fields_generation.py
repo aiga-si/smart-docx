@@ -62,7 +62,7 @@ class TemplateFieldsGenerator:
             style_dict = field_def.style_options.model_dump() if field_def.style_options else {}
             template_field = Field(id=field_def.id, value=field_value, style=style_dict)
 
-            context[field_def.id] = template_field
+            context[field_def.id] = template_field.value
             template_fields.append(template_field)
 
         return template_fields
